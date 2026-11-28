@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { startMasterBridge } from './bridge';
+import { createBluetoothManager, setupGamepadPolling } from './bluetooth';
 import { PreviewPane } from './components/PreviewPane';
 import { RunOrderPane } from './components/RunOrderPane';
 import { SettingsDialog } from './components/SettingsDialog';
@@ -37,9 +38,23 @@ export function OperatorApp() {
   useEffect(() => {
     const stopBridge = startMasterBridge();
     const id = window.setInterval(() => useOperatorStore.getState().tick(Date.now()), TICK_MS);
+
+    // Inicializar soporte Bluetooth y Gamepad
+    const btManager = createBluetoothManager();
+    const handleGamepadCommand = (cmd: string, deviceId: string, arg?: number) => {
+      useOperatorStore.getState().runCommand(cmd as any, arg);
+    };
+    const stopGamepadPolling = setupGamepadPolling(btManager, handleGamepadCommand);
+
+    if (btManager.isSupported) {
+      useOperatorStore.getState().flash('Soporte Bluetooth y Gamepad disponible');
+    }
+
     return () => {
       window.clearInterval(id);
       stopBridge();
+      stopGamepadPolling();
+      btManager.cleanup();
     };
   }, []);
 

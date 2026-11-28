@@ -28,6 +28,7 @@ export const COMMAND_LABELS: Record<Command, string> = {
   top: 'Inicio de la historia al aire',
   toggleBlank: 'Blanking (ocultar texto en salida)',
   gotoSelected: 'Saltar a la historia seleccionada',
+  toggleReverse: 'Reversa (invertir dirección)',
 };
 
 export const DEFAULT_KEYS: KeyMap = {
@@ -42,6 +43,7 @@ export const DEFAULT_KEYS: KeyMap = {
   top: ['Home'],
   toggleBlank: ['Shift+F9', 'KeyB'],
   gotoSelected: ['F6'],
+  toggleReverse: ['KeyR'],
 };
 
 export const DEFAULT_SETTINGS: PrompterSettings = {

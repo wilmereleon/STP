@@ -10,6 +10,7 @@ import {
   Pause,
   Play,
   Plus,
+  Rewind,
   Save,
   Settings,
   SkipBack,
@@ -36,9 +37,10 @@ export function Toolbar({ onNew, onOpen, onSave, onExportTxt, onOpenOutput, onSe
   const playing = useOperatorStore((s) => s.transport.playing);
   const speed = useOperatorStore((s) => s.transport.speed);
   const blank = useOperatorStore((s) => s.transport.blank);
+  const direction = useOperatorStore((s) => s.transport.direction);
   const fontSize = useOperatorStore((s) => s.settings.fontSize);
   const outputs = useOperatorStore((s) => Object.keys(s.outputs).length);
-  const { togglePlay, stop, prevStory, nextStory, setSpeed, setFontSize, toggleBlank } = useOperatorStore.getState();
+  const { togglePlay, stop, prevStory, nextStory, setSpeed, setFontSize, toggleBlank, toggleReverse } = useOperatorStore.getState();
 
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => {
@@ -84,6 +86,14 @@ export function Toolbar({ onNew, onOpen, onSave, onExportTxt, onOpenOutput, onSe
         </button>
         <button className="op-btn op-icon" onClick={nextStory} title="Historia siguiente (AvPág / F12)">
           <SkipForward size={18} />
+        </button>
+        <button
+          className={`op-btn op-icon ${direction === -1 ? 'is-active' : ''}`}
+          onClick={toggleReverse}
+          title="Reversa (invertir dirección) (R)"
+          aria-pressed={direction === -1}
+        >
+          <Rewind size={18} />
         </button>
       </div>
 

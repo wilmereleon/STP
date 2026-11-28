@@ -13,6 +13,7 @@ const base: Transport = {
   minY: -300,
   maxY: 5000,
   blank: false,
+  direction: 1,
 };
 
 function layoutFor(ids: string[], storyHeight = 1000, cueY = 300): Layout {

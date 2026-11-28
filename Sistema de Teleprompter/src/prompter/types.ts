@@ -37,7 +37,8 @@ export type Command =
   | 'prevStory'
   | 'top'
   | 'toggleBlank'
-  | 'gotoSelected';
+  | 'gotoSelected'
+  | 'toggleReverse';
 
 /** Teclas por comando, en formato "Ctrl+Shift+Alt+<KeyboardEvent.code>" */
 export type KeyMap = Record<Command, string[]>;
@@ -93,6 +94,8 @@ export interface Transport {
   minY: number;
   maxY: number;
   blank: boolean;
+  /** Dirección de reproducción: 1 = adelante (forward), -1 = atrás (reverse) */
+  direction: 1 | -1;
 }
 
 /** Medidas del contenido en px lógicos (independientes de la escala de pantalla) */

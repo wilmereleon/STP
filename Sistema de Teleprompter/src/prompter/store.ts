@@ -76,6 +76,7 @@ export interface OperatorState {
   nextStory: () => void;
   prevStory: () => void;
   toggleBlank: () => void;
+  toggleReverse: () => void;
   runCommand: (cmd: Command | 'nudge' | 'setSpeed', arg?: number) => void;
 
   // Ajustes
@@ -130,6 +131,7 @@ function initialTransport(settings: PrompterSettings, speed = 4): Transport {
     minY: 0,
     maxY: 0,
     blank: false,
+    direction: 1,
   };
 }
 
@@ -328,6 +330,12 @@ export const useOperatorStore = create<OperatorState>()(
           get().flash(blank ? 'Blanking activado: la salida no muestra texto' : 'Blanking desactivado');
         },
 
+        toggleReverse: () => {
+          const direction = get().transport.direction === 1 ? -1 : 1;
+          setTransport({ direction });
+          get().flash(direction === -1 ? 'Reversa activada: desplazamiento hacia atrás' : 'Avance normal restaurado');
+        },
+
         runCommand: (cmd, arg) => {
           const s = get();
           switch (cmd) {
@@ -356,6 +364,8 @@ export const useOperatorStore = create<OperatorState>()(
             }
             case 'toggleBlank':
               return s.toggleBlank();
+            case 'toggleReverse':
+              return s.toggleReverse();
             case 'gotoSelected':
               if (s.selectedId) s.gotoStory(s.selectedId);
               return;

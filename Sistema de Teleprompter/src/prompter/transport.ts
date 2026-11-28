@@ -37,7 +37,7 @@ export function clamp(value: number, min: number, max: number): number {
 /** Posición (px lógicos) del contenido en el borde superior de la vista en el instante `now` */
 export function positionAt(t: Transport, now: number): number {
   const elapsed = t.playing ? Math.max(0, now - t.anchorT) : 0;
-  return clamp(t.anchorY + (t.pxPerSec * elapsed) / 1000, t.minY, Math.max(t.minY, t.maxY));
+  return clamp(t.anchorY + (t.pxPerSec * t.direction * elapsed) / 1000, t.minY, Math.max(t.minY, t.maxY));
 }
 
 /** Fija un nuevo ancla en la posición actual y aplica los cambios indicados */

@@ -2,7 +2,7 @@
 
 > Teleprompter estilo **Winplus** creado para estudios profesionales, productoras y equipos broadcasting que necesitan scripts sincronizados, monitorización de run orders y control total de la ventana de lectura.
 
-![GitHub release](https://img.shields.io/badge/release-v3.0.0-blue)
+![GitHub release](https://img.shields.io/badge/release-v3.1.0-blue)
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED)
 ![Node.js](https://img.shields.io/badge/node-18-green)
 

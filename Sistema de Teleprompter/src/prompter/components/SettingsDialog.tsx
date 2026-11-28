@@ -5,14 +5,16 @@ import { formatKey, isModifierOnly, keyString } from '../shortcuts';
 import { useOperatorStore } from '../store';
 import type { AspectRatio, Command, CueStyle, PrompterSettings } from '../types';
 import { Modal } from './Modal';
+import { createBluetoothManager } from '../bluetooth';
 
-type Tab = 'texto' | 'marcador' | 'salida' | 'atajos' | 'datos';
+type Tab = 'texto' | 'marcador' | 'salida' | 'atajos' | 'dispositivos' | 'datos';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'texto', label: 'Texto' },
   { id: 'marcador', label: 'Marcador' },
   { id: 'salida', label: 'Salida' },
   { id: 'atajos', label: 'Atajos' },
+  { id: 'dispositivos', label: 'Dispositivos' },
   { id: 'datos', label: 'Datos' },
 ];
 
@@ -36,6 +38,109 @@ function KeyCapture({ onCapture, onCancel }: { onCapture: (combo: string) => voi
     };
   }, []);
   return <span className="op-capture">Pulse una tecla… (Esc cancela)</span>;
+}
+
+function BluetoothSettings() {
+  const { flash } = useOperatorStore.getState();
+  const [devices, setDevices] = useState<any[]>([]);
+  const [connecting, setConnecting] = useState(false);
+
+  const btManager = useRef(createBluetoothManager()).current;
+
+  useEffect(() => {
+    setDevices(btManager.listDevices());
+  }, []);
+
+  const handleRequestDevice = async () => {
+    setConnecting(true);
+    try {
+      const device = await btManager.requestDevice();
+      if (device) {
+        setDevices(btManager.listDevices());
+        flash(`Dispositivo conectado: ${device.name}`);
+      }
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const handleDisconnect = async (deviceId: string) => {
+    await btManager.disconnectDevice(deviceId);
+    setDevices(btManager.listDevices());
+    flash('Dispositivo desconectado');
+  };
+
+  return (
+    <div className="op-form">
+      <p>
+        Conecta mandos Bluetooth como presentadores inalámbricos, gamepads o controles de slides.
+        Se soportan la mayoría de dispositivos estándar HID.
+      </p>
+
+      <div className="op-row-buttons">
+        <button
+          className="op-btn"
+          onClick={handleRequestDevice}
+          disabled={connecting || !btManager.isSupported}
+          title={btManager.isSupported ? 'Buscar dispositivo Bluetooth' : 'Bluetooth no disponible en este navegador'}
+        >
+          {connecting ? 'Buscando...' : 'Emparejar dispositivo Bluetooth'}
+        </button>
+      </div>
+
+      {!btManager.isSupported && (
+        <div className="op-info is-warning">
+          <p>
+            ⚠️ Bluetooth no está disponible en este navegador. Los gamepads USB funcionan automáticamente en la mayoría
+            de sistemas.
+          </p>
+        </div>
+      )}
+
+      {devices.length > 0 ? (
+        <div className="op-devices">
+          <h3>Dispositivos conectados</h3>
+          <table className="op-devices-table">
+            <thead>
+              <tr>
+                <th>Dispositivo</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {devices.map((device) => (
+                <tr key={device.id}>
+                  <td>{device.name}</td>
+                  <td>{device.type === 'gamepad' ? '🎮 Gamepad' : device.type === 'presenter' ? '📡 Presentador' : '🔌 Genérico'}</td>
+                  <td>{device.connected ? '✅ Conectado' : '❌ Desconectado'}</td>
+                  <td>
+                    {device.connected && (
+                      <button className="op-btn op-btn-small" onClick={() => handleDisconnect(device.id)}>
+                        Desconectar
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="op-hint">No hay dispositivos conectados. Usa los mandos con puertos USB o empareja via Bluetooth.</p>
+      )}
+
+      <div className="op-info">
+        <h3>Botones soportados</h3>
+        <ul>
+          <li>🎮 Gamepad: A=Play, B=Stop, X=Reversa, Y=Blank, LB=Anterior, RB=Siguiente</li>
+          <li>📡 Presentador: Avance/Retroceso = Siguente/Anterior Historia</li>
+          <li>🖱️ Ratón: Rueda = Velocidad, Ctrl+Rueda = Tamaño fuente</li>
+        </ul>
+      </div>
+    </div>
+  );
 }
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
@@ -272,6 +377,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </p>
         </div>
       )}
+
+      {tab === 'dispositivos' && <BluetoothSettings />}
 
       {tab === 'datos' && (
         <div className="op-form">
