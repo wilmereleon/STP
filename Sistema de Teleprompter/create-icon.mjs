@@ -1,31 +1,49 @@
-import Jimp from 'jimp';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import pngToIco from 'png-to-ico';
+import puppeteer from 'puppeteer';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const root = dirname(fileURLToPath(import.meta.url));
+const browser = await puppeteer.launch({ headless: 'new' });
 
-const inputPath = path.join(__dirname, 'img', 'pT.png');
-const outputPath = path.join(__dirname, 'build', 'icon.png');
+try {
+  const page = await browser.newPage();
 
-// Crear directorio build si no existe
-if (!fs.existsSync(path.join(__dirname, 'build'))) {
-  fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true });
+  async function render(svg, size) {
+    await page.setViewport({ width: size, height: size, deviceScaleFactor: 1 });
+    await page.setContent(`<style>html,body{margin:0}svg{display:block;width:100vw;height:100vh}</style>${svg}`);
+    return Buffer.from(await page.screenshot({ type: 'png', omitBackground: true }));
+  }
+
+  const appSvg = await readFile(join(root, 'public', 'favicon.svg'), 'utf8');
+  const documentSvg = await readFile(join(root, 'img', 'document.svg'), 'utf8');
+  const appImages = [];
+  const documentImages = [];
+  for (const size of [16, 32, 48, 256]) {
+    appImages.push(await render(appSvg, size));
+    documentImages.push(await render(documentSvg, size));
+  }
+
+  await writeFile(join(root, 'img', 'icon.ico'), await pngToIco(appImages));
+  await writeFile(join(root, 'img', 'icon.png'), await render(appSvg, 1024));
+  await writeFile(join(root, 'public', 'favicon.png'), await render(appSvg, 64));
+  await writeFile(join(root, 'img', 'document.ico'), await pngToIco(documentImages));
+
+  const chunks = [];
+  for (const [type, size] of [['icp4', 16], ['icp5', 32], ['icp6', 64], ['ic07', 128], ['ic08', 256], ['ic09', 512], ['ic10', 1024]]) {
+    const png = await render(documentSvg, size);
+    const header = Buffer.alloc(8);
+    header.write(type, 0, 'ascii');
+    header.writeUInt32BE(png.length + 8, 4);
+    chunks.push(header, png);
+  }
+  const data = Buffer.concat(chunks);
+  const header = Buffer.alloc(8);
+  header.write('icns', 0, 'ascii');
+  header.writeUInt32BE(data.length + 8, 4);
+  await writeFile(join(root, 'img', 'document.icns'), Buffer.concat([header, data]));
+  console.log('Iconos de aplicación y documentos generados');
+} finally {
+  await browser.close();
 }
-
-Jimp.read(inputPath)
-  .then(image => {
-    return image
-      .resize(256, 256)
-      .write(outputPath);
-  })
-  .then(() => {
-    console.log('✓ Icono redimensionado a 256x256 y guardado en build/icon.png');
-  })
-  .catch(err => {
-    console.error('Error:', err);
-    // Si falla, simplemente copiar el archivo
-    fs.copyFileSync(inputPath, outputPath);
-    console.log('✓ PNG copiado a build/icon.png');
-  });

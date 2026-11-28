@@ -1,5 +1,5 @@
 @startuml v3-secuencia-play
-title Teleprompter v3 - Play, salto de historia y control desde la salida
+title Teleprompter Pro 3.2.2 - Transporte y sincronización local
 skinparam shadowing false
 autonumber
 
@@ -31,6 +31,14 @@ loop cada fotograma (ambas ventanas, sin mensajes)
   PV -> PV : y = positionAt(transport, Date.now())
   OUT -> OUT : y = positionAt(transport, Date.now())
 end
+
+== Invertir desplazamiento desde el operador ==
+Operador -> UI : Reversa / R
+UI -> S : toggleReverse()
+S -> S : reanchor posición actual;\ndirection = -direction
+S --> MB : transport
+MB -> BC : transport con nueva dirección
+BC -> OUT : calcula posición con direction
 loop cada 50 ms
   S -> S : tick(now): historia al aire,\nfin del Run Order => pause()
 end
@@ -51,4 +59,10 @@ MB -> S : runCommand(cmd)
 S --> MB : transport
 MB -> BC : transport
 BC -> OUT
+
+note over MB, OUT
+  La salida envía los comandos permitidos por el puente.
+  toggleReverse no está en la lista de comandos remotos
+  de esta versión; utilice R en el operador.
+end note
 @enduml

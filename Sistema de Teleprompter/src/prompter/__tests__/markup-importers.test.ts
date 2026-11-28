@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { estimateSeconds, formatDuration, tokenize, wordCount } from '../markup';
-import { exportJson, exportTxt, parseRunOrderJson, parseScriptText } from '../importers';
+import { exportJson, exportTxt, importFile, parseRunOrderJson, parseScriptText } from '../importers';
 
 const repoRoot = resolve(__dirname, '../../../..');
 
@@ -84,6 +84,22 @@ describe('ida y vuelta de formatos', () => {
     expect(again.name).toBe('demo');
     expect(again.stories[0].floated).toBe(true);
     expect(again.stories[1].text).toBe('Texto **b**');
+  });
+
+  it('abre tanto archivos .stp como guiones .stp.json anteriores', async () => {
+    const json = exportJson(ro);
+    for (const name of ['demo.stp', 'demo.stp.json']) {
+      const imported = await importFile(new File([json], name, { type: 'application/json' }));
+      expect(imported.name).toBe(ro.name);
+      expect(imported.stories.map(({ number, slug, text }) => ({ number, slug, text }))).toEqual(
+        ro.stories.map(({ number, slug, text }) => ({ number, slug, text }))
+      );
+    }
+  });
+
+  it('conserva los puntos en el nombre de un archivo .stp sin nombre interno', async () => {
+    const file = new File([JSON.stringify([{ title: 'A', text: 'Hola' }])], 'noticias.tarde.stp');
+    expect((await importFile(file)).name).toBe('noticias.tarde');
   });
 
   it('acepta el formato v2 (title / text)', () => {

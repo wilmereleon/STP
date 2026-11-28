@@ -4,6 +4,11 @@ Documentación para usuarios finales y operadores del sistema de teleprompter.
 
 ## 📚 Contenido
 
+### Manual de Teleprompter Pro 3.2.2
+
+- [Manual completo en Markdown](MANUAL_TELEPROMPTER_PRO_3.2.2.md)
+- [Manual completo en Word](MANUAL_TELEPROMPTER_PRO_3.2.2.docx)
+
 ### [📝 Inicio Rápido](INICIO_RAPIDO_FORMULARIO.md)
 Guía de inicio rápido para comenzar a usar el sistema:
 - Instalación inicial

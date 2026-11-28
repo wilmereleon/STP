@@ -2,7 +2,7 @@
 
 > Teleprompter estilo **Winplus** creado para estudios profesionales, productoras y equipos broadcasting que necesitan scripts sincronizados, monitorización de run orders y control total de la ventana de lectura.
 
-![GitHub release](https://img.shields.io/badge/release-v3.1.0-blue)
+![GitHub release](https://img.shields.io/badge/release-v3.2.2-blue)
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED)
 ![Node.js](https://img.shields.io/badge/node-18-green)
 
@@ -73,7 +73,9 @@ El frontend queda en http://localhost:5173/.
 `ash
 npm run electron:build:win
 `
-El instalador se genera en `release/Teleprompter Pro-Setup-3.0.0.exe`. Las ventanas de salida se abren a pantalla completa en el monitor secundario.
+El instalador se genera en `release/Teleprompter Pro-Setup-3.2.2.exe`. Para generar los instaladores de macOS (Intel y Apple Silicon), ejecute `npm run electron:build:mac` en una Mac; se guardan en `release/`. Sin firma y notarización de Apple, macOS puede bloquear su apertura. Las ventanas de salida se abren a pantalla completa en el monitor secundario.
+
+Para actualizar en Windows, cierre la aplicación y ejecute el instalador con el mismo usuario y ámbito de instalación; detecta las instalaciones anteriores registradas y conserva los datos. En macOS, cierre la aplicación y, desde el DMG, arrástrela a Aplicaciones y confirme el reemplazo. Exporte una copia de los guiones antes de actualizar. La actualización no se descarga automáticamente.
 
 Guía paso a paso para ejecutar y probar: [Sistema de Teleprompter/README.md](Sistema%20de%20Teleprompter/README.md#️-cómo-ejecutar-y-probar-el-teleprompter-v3).
 
@@ -104,9 +106,9 @@ Pasos rápidos:
 - El Run Order completo se lee de forma continua; Anterior/Siguiente saltan entre historias (AIR / CUE / FLT).
 - Vista previa idéntica a la salida (mismo lienzo lógico de 1920 px escalado).
 - Varias ventanas de salida (normal y espejo) sincronizadas por BroadcastChannel; se controlan también desde la salida.
-- Velocidad 0.5–20 y fuente 24–500 px; marcador de lectura configurable; márgenes, interlineado, blanking y reloj.
+- Velocidad 0.5–60 y fuente 24–500 px; marcador de lectura configurable; márgenes, interlineado, blanking y reloj.
 - Atajos configurables (Espacio/F10, ↑/↓, AvPág/RePág, Shift+F9…), rueda del ratón para desplazar, velocidad y fuente.
-- Importación .txt `[1] {SLUGLINE}`, .xlsx y .json; exportación .txt/.json; autoguardado local.
+- Importación .txt `[1] {SLUGLINE}`, .xlsx, .json y .stp; exportación .txt/.stp; autoguardado local.
 - Detalle y evaluación: `Sistema de Teleprompter/docs/desarrollo/V3_EVALUACION_Y_ARQUITECTURA.md`.
 - Importación de scripts .txt estructurados y guardado automático.
 

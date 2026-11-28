@@ -5,7 +5,7 @@
  *  - .txt estructurado:  "[1] {SLUGLINE}" seguido del texto de la historia
  *  - .txt libre: una sola historia con el nombre del archivo como slugline
  *  - .xlsx / .xls: columnas Número / Título / Texto (detección por alias)
- *  - .json (formato propio "stp-runorder")
+ *  - .stp / .json (formato propio "stp-runorder")
  */
 
 import type { RunOrder, Story } from './types';
@@ -145,7 +145,7 @@ export async function importFile(file: File): Promise<RunOrder> {
   const ext = file.name.toLowerCase().split('.').pop() ?? '';
   if (ext === 'xlsx' || ext === 'xls') return parseExcel(await file.arrayBuffer(), file.name);
   const content = await file.text();
-  if (ext === 'json' || ext === 'stp') return parseRunOrderJson(content, file.name.replace(/\.stp$/i, ''));
+  if (ext === 'json' || ext === 'stp') return parseRunOrderJson(content, file.name);
   return parseScriptText(content, file.name);
 }
 

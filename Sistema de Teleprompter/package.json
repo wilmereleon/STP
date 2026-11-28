@@ -1,6 +1,6 @@
 {
     "name":  "teleprompter-pro",
-    "version":  "3.1.0",
+    "version":  "3.2.2",
     "description":  "Sistema de Teleprompter Profesional",
     "author":  "Wilmer E. Leon",
     "main":  "electron/main.js",
@@ -76,17 +76,27 @@
                     "dev":  "vite",
                     "build":  "vite build",
                     "test":  "vitest run",
+                    "icons":  "node create-icon.mjs",
                     "test:e2e":  "node scripts/e2e-smoke.mjs",
                     "electron:dev":  "electron .",
                     "electron:preview":  "vite build \u0026\u0026 set STP_USE_DIST=1\u0026\u0026 electron .",
                     "electron:build":  "vite build \u0026\u0026 electron-builder",
                     "electron:build:win":  "vite build \u0026\u0026 electron-builder --win",
-                    "electron:build:mac":  "vite build \u0026\u0026 electron-builder --mac",
+                    "electron:build:mac":  "vite build \u0026\u0026 electron-builder --mac --x64 --arm64",
                     "electron:build:linux":  "vite build \u0026\u0026 electron-builder --linux"
                 },
     "build":  {
                   "appId":  "com.teleprompter.pro",
                   "productName":  "Teleprompter Pro",
+                  "fileAssociations":  [
+                                           {
+                                               "ext":  "stp",
+                                               "name":  "TeleprompterPro.RunOrder",
+                                               "description":  "Guion de Teleprompter Pro",
+                                               "role":  "Editor",
+                                               "icon":  "img/document.ico"
+                                           }
+                                       ],
                   "directories":  {
                                       "output":  "release",
                                       "buildResources":  "build"
@@ -94,7 +104,7 @@
                   "files":  [
                                 "dist/**/*",
                                 "electron/**/*",
-                                "img/pT.png",
+                                "img/icon.png",
                                 "package.json"
                             ],
                   "win":  {
@@ -106,14 +116,14 @@
                                                           ]
                                              }
                                          ],
-                              "icon":  "build/icon.ico",
+                              "icon":  "img/icon.ico",
                               "artifactName":  "${productName}-Setup-${version}.${ext}"
                           },
                   "mac":  {
                               "target":  [
                                              "dmg"
                                          ],
-                              "icon":  "img/pT.png",
+                              "icon":  "img/icon.png",
                               "category":  "public.app-category.productivity"
                           },
                   "linux":  {
@@ -121,7 +131,7 @@
                                                "AppImage",
                                                "deb"
                                            ],
-                                "icon":  "img/pT.png",
+                                "icon":  "img/icon.png",
                                 "category":  "Office"
                             },
                   "nsis":  {
@@ -131,9 +141,9 @@
                                "createDesktopShortcut":  true,
                                "createStartMenuShortcut":  true,
                                "shortcutName":  "pT Torneos portátil",
-                               "installerIcon":  "build/icon.ico",
-                               "uninstallerIcon":  "build/icon.ico",
-                               "installerHeaderIcon":  "build/icon.ico",
+                               "installerIcon":  "img/icon.ico",
+                               "uninstallerIcon":  "img/icon.ico",
+                               "installerHeaderIcon":  "img/icon.ico",
                                "deleteAppDataOnUninstall":  false,
                                "runAfterFinish":  true,
                                "perMachine":  false,

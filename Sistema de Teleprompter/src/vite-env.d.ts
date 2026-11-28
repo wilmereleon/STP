@@ -11,3 +11,9 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+interface Window {
+  stpDesktop?: {
+    onOpenDocument(callback: (document: { name: string; content: string } | { name: string; error: string }) => void): () => void
+  }
+}

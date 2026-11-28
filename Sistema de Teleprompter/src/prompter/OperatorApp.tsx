@@ -72,7 +72,7 @@ export function OperatorApp() {
 
   const handleSave = useCallback(() => {
     const { runOrder, markSaved } = useOperatorStore.getState();
-    downloadFile(`${safeFileName(runOrder.name)}.stp.json`, exportJson(runOrder), 'application/json');
+    downloadFile(`${safeFileName(runOrder.name)}.stp`, exportJson(runOrder), 'application/json');
     markSaved();
   }, []);
 
@@ -92,6 +92,14 @@ export function OperatorApp() {
       flash(`No se pudo abrir "${file.name}": ${err instanceof Error ? err.message : String(err)}`, 'error');
     }
   };
+
+  useEffect(() => window.stpDesktop?.onOpenDocument((document) => {
+    if ('error' in document) {
+      useOperatorStore.getState().flash(`No se pudo abrir "${document.name}": ${document.error}`, 'error');
+    } else if (confirmDiscard()) {
+      void handleFile(new File([document.content], document.name, { type: 'application/json' }));
+    }
+  }), []);
 
   const openOutput = useCallback((mirror: '' | 'h') => {
     const url = `${window.location.pathname}${window.location.search}#/output${mirror ? `?mirror=${mirror}` : ''}`;

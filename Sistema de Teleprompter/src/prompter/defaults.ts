@@ -4,7 +4,7 @@ import type { Command, KeyMap, PrompterSettings, AspectRatio } from './types';
 export const STAGE_WIDTH = 1920;
 
 export const SPEED_MIN = 0.5;
-export const SPEED_MAX = 20;
+export const SPEED_MAX = 60;
 export const SPEED_STEP = 0.5;
 export const FONT_MIN = 24;
 export const FONT_MAX = 500;

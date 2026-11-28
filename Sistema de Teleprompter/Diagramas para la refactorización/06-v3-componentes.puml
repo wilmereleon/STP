@@ -1,11 +1,12 @@
 @startuml v3-componentes
-title Teleprompter v3 - Componentes del operador y las salidas
+title Teleprompter Pro 3.2.2 - Componentes del operador y las salidas
 skinparam componentStyle rectangle
 skinparam shadowing false
 
 package "Electron (main.js)" {
   [Protocolo app://stp] as proto
   [setWindowOpenHandler\n(salida en monitor secundario)] as winopen
+  [Apertura de .stp\n(main + preload)] as openfile
 }
 
 package "Ventana del operador  (#/operator)" {
@@ -17,6 +18,7 @@ package "Ventana del operador  (#/operator)" {
   [PrompterStage\n(mide la maquetación)] as stageM
   [StatusBar] as sb
   [SettingsDialog / ShortcutsDialog] as dlg
+  [BluetoothManager +\nsondeo Gamepad] as controls
   database "useOperatorStore\n(zustand + persist)" as store
   [MasterBridge] as mb
   [importers / markup / transport\n(funciones puras)] as core
@@ -29,6 +31,7 @@ package "Ventanas de salida  (#/output?mirror=h)" {
 
 queue "BroadcastChannel\n'stp-prompter-v3'" as bc
 database "localStorage\n'stp-operator-v3'" as ls
+file "Guiones .stp / .json\n.txt / .xlsx / .xls" as files
 
 op --> tb
 op --> ro
@@ -36,6 +39,8 @@ op --> ed
 op --> pv
 op --> sb
 op --> dlg
+op --> controls
+op --> core : importar / exportar
 pv --> stageM
 tb ..> store
 ro ..> store
@@ -50,4 +55,17 @@ out <--> bc
 out --> stageS
 proto --> op
 winopen --> out
+files --> openfile : .stp desde el SO
+openfile --> op : nombre y contenido por IPC
+files --> core : importación manual
+core --> files : guardar .stp / exportar .txt
+note bottom of controls
+  Gamepad API: sondeo de botones y ejes.
+  La selección Bluetooth no garantiza
+  recepción de botones HID.
+end note
+note bottom of bc
+  Mismo origen; no es una conexión
+  de red entre equipos.
+end note
 @enduml

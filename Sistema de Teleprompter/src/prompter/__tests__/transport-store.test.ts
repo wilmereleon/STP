@@ -137,9 +137,26 @@ describe('store del operador', () => {
   it('la velocidad se limita al rango permitido', () => {
     const s = useOperatorStore.getState();
     s.setSpeed(999);
-    expect(useOperatorStore.getState().transport.speed).toBe(20);
+    expect(useOperatorStore.getState().transport.speed).toBe(60);
     s.runCommand('slower');
-    expect(useOperatorStore.getState().transport.speed).toBe(19.5);
+    expect(useOperatorStore.getState().transport.speed).toBe(59.5);
+    s.runCommand('faster');
+    s.runCommand('faster');
+    expect(useOperatorStore.getState().transport.speed).toBe(60);
+    s.setSpeed(0);
+    expect(useOperatorStore.getState().transport.speed).toBe(0.5);
+  });
+
+  it('la velocidad 60 desplaza el texto tres veces más rápido que 20', () => {
+    const s = useOperatorStore.getState();
+    s.setSpeed(20);
+    const speed20 = useOperatorStore.getState().transport.pxPerSec;
+    s.setSpeed(60);
+    const transport = useOperatorStore.getState().transport;
+    expect(transport.pxPerSec).toBeCloseTo(speed20 * 3);
+    s.play();
+    const playing = useOperatorStore.getState().transport;
+    expect(positionAt(playing, Date.now() + 1000) - playing.anchorY).toBeCloseTo(transport.pxPerSec);
   });
 
   it('reordenar y enviar al final mantiene todas las historias', () => {

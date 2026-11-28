@@ -1,5 +1,7 @@
 # Guía: Reversa y Mandos Bluetooth - Teleprompter Pro v3.1.0
 
+> **Guía histórica, no vigente para 3.2.2.** Algunas afirmaciones de las secciones siguientes no reflejan el comportamiento implementado. En particular, la reversa no intercambia Anterior y Siguiente; el selector Bluetooth no garantiza lectura HID ni compatibilidad con presentadores; la lista de dispositivos no confirma la detección de gamepads y no se ha verificado la latencia indicada. Consulte el [manual actualizado de la versión 3.2.2](MANUAL_TELEPROMPTER_PRO_3.2.2.md), secciones 6, 11 y 12.
+
 ## Tabla de contenidos
 1. [Funcionalidad de Reversa](#funcionalidad-de-reversa)
 2. [Mandos Bluetooth](#mandos-bluetooth)
@@ -31,8 +33,8 @@ La reversa invierte la dirección del desplazamiento de texto. En lugar de que e
 
 | Estado | Desplazamiento | Velocidad |
 |--------|----------------|-----------|
-| Reversa OFF | Hacia abajo ↓ | 0.5 - 20 (adelante) |
-| Reversa ON | Hacia arriba ↑ | 0.5 - 20 (atrás) |
+| Reversa OFF | Hacia abajo ↓ | 0.5 - 60 (adelante) |
+| Reversa ON | Hacia arriba ↑ | 0.5 - 60 (atrás) |
 
 ### Combinaciones útiles
 - **Reversa + Pausar**: Posiciona el texto manualmente hacia arriba/abajo

@@ -9,7 +9,8 @@
  *   operador queda tapada por la salida.
  */
 
-const { app, BrowserWindow, Menu, net, protocol, screen, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, net, protocol, screen, shell } = require('electron');
+const fs = require('fs/promises');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -19,7 +20,7 @@ const DEV_SERVER = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
 // En desarrollo se usa el servidor de Vite; STP_USE_DIST=1 fuerza la build de dist/
 const useDevServer = !app.isPackaged && process.env.STP_USE_DIST !== '1';
 const START_URL = useDevServer ? `${DEV_SERVER}/#/operator` : `${APP_ORIGIN}/index.html#/operator`;
-const ICON = path.join(__dirname, '..', 'img', 'pT.png');
+const ICON = path.join(__dirname, '..', 'img', 'icon.png');
 
 const CSP = [
   "default-src 'self'",
@@ -41,6 +42,63 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 let mainWindow = null;
+let appInitialized = false;
+let documentListenerReady = false;
+let deliveringDocuments = false;
+const pendingDocuments = [];
+const MAX_DOCUMENT_BYTES = 20 * 1024 * 1024;
+
+async function deliverDocuments() {
+  if (deliveringDocuments || !documentListenerReady || !mainWindow) return;
+  deliveringDocuments = true;
+  try {
+    while (pendingDocuments.length && documentListenerReady && mainWindow) {
+      const filePath = pendingDocuments.shift();
+      const target = mainWindow;
+      let document;
+      try {
+        const info = await fs.stat(filePath);
+        if (!info.isFile()) throw new Error('No es un archivo');
+        if (info.size > MAX_DOCUMENT_BYTES) throw new Error('El archivo supera el límite de 20 MB');
+        const content = await fs.readFile(filePath);
+        if (content.length > MAX_DOCUMENT_BYTES) throw new Error('El archivo supera el límite de 20 MB');
+        document = { name: path.basename(filePath), content: content.toString('utf8') };
+      } catch (error) {
+        document = { name: path.basename(filePath), error: error.message };
+      }
+      if (target !== mainWindow || target.isDestroyed() || !documentListenerReady) {
+        pendingDocuments.unshift(filePath);
+        break;
+      }
+      target.webContents.send('open-document', document);
+    }
+  } finally {
+    deliveringDocuments = false;
+    if (pendingDocuments.length && documentListenerReady && mainWindow) void deliverDocuments();
+  }
+}
+
+function queueDocument(filePath, workingDirectory = process.cwd()) {
+  if (typeof filePath !== 'string' || path.extname(filePath).toLowerCase() !== '.stp') return;
+  pendingDocuments.push(path.resolve(workingDirectory, filePath));
+  void deliverDocuments();
+}
+
+app.on('open-file', (event, filePath) => {
+  event.preventDefault();
+  queueDocument(filePath);
+  if (!mainWindow && appInitialized) createMainWindow();
+  if (mainWindow) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  }
+});
+
+ipcMain.on('document-listener-ready', (event) => {
+  if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) return;
+  documentListenerReady = true;
+  void deliverDocuments();
+});
 
 const webPreferences = {
   contextIsolation: true,
@@ -92,9 +150,10 @@ function createMainWindow() {
     backgroundColor: '#1b1c1f',
     autoHideMenuBar: true,
     show: false,
-    webPreferences,
+    webPreferences: { ...webPreferences, preload: path.join(__dirname, 'preload.js') },
   });
 
+  mainWindow.webContents.on('did-start-loading', () => { documentListenerReady = false; });
   mainWindow.once('ready-to-show', () => mainWindow.show());
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -138,6 +197,7 @@ function createMainWindow() {
 
   // Al cerrar el operador se cierran también las salidas
   mainWindow.on('closed', () => {
+    documentListenerReady = false;
     mainWindow = null;
     BrowserWindow.getAllWindows().forEach((w) => w.close());
   });
@@ -146,7 +206,11 @@ function createMainWindow() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  for (const arg of process.argv.slice(app.isPackaged ? 1 : 2)) queueDocument(arg);
+
+  app.on('second-instance', (_event, argv, workingDirectory) => {
+    for (const arg of argv.slice(1)) queueDocument(arg, workingDirectory);
+    if (!mainWindow && app.isReady()) createMainWindow();
     if (!mainWindow) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
@@ -156,6 +220,7 @@ if (!app.requestSingleInstanceLock()) {
     // Sin menú en Windows/Linux: evita que F11 (pantalla completa) o Ctrl+R choquen con los atajos
     if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
     registerAppProtocol();
+    appInitialized = true;
     createMainWindow();
 
     app.on('activate', () => {

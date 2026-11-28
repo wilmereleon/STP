@@ -85,7 +85,22 @@ El servidor se ejecutará en `http://localhost:5173/`
 npm run electron:build:win
 ```
 
-El instalador se generará en `release/Teleprompter Pro-Setup-3.0.0.exe`.
+El instalador se generará en `release/Teleprompter Pro-Setup-3.2.2.exe`.
+
+En macOS, `npm run electron:build:mac` genera instaladores DMG separados para Intel y Apple Silicon en `release/`. Para distribuirlos sin advertencias de Gatekeeper se requiere una firma y notarización de Apple.
+
+Los diseños de los iconos están en `public/favicon.svg` y `img/document.svg`. Tras modificarlos, ejecute `npm run icons` para regenerar los iconos de escritorio, del instalador y de los guiones antes de compilar.
+
+Los guiones se guardan como `.stp` (contenido JSON). La aplicación sigue abriendo los `.stp.json` y `.json` existentes. Los nuevos `.stp` disponen de una asociación e icono propios al instalar la aplicación; el sistema operativo puede pedir que se elija Teleprompter Pro para abrirlos.
+
+Manual detallado: [Markdown](docs/guias/MANUAL_TELEPROMPTER_PRO_3.2.2.md) | [Word](docs/guias/MANUAL_TELEPROMPTER_PRO_3.2.2.docx).
+
+### Actualizar una instalación existente
+
+- **Windows:** cierre Teleprompter y ejecute el instalador de la versión deseada. El instalador detecta las versiones anteriores de Teleprompter Pro registradas con la misma identidad y reutiliza su ubicación. Mantenga el mismo usuario de Windows y el mismo ámbito de instalación (usuario actual o todos los usuarios). El desinstalador de la versión anterior se ejecuta conservando los datos de la aplicación. Exporte una copia de sus guiones antes de actualizar.
+- **macOS:** cuando se disponga del DMG compilado en una Mac, cierre la aplicación, abra el DMG y arrastre Teleprompter Pro a Aplicaciones; confirme **Reemplazar** si ya existe. Los datos del usuario se almacenan por separado de la aplicación. Exporte una copia de sus guiones antes de actualizar.
+
+La actualización requiere ejecutar el instalador o reemplazar la aplicación manualmente; no se buscan ni descargan versiones automáticamente. Las instalaciones portátiles, no registradas o con otra identidad pueden requerir una migración manual.
 
 ## ▶️ Cómo ejecutar y probar el teleprompter (v3)
 
@@ -100,7 +115,7 @@ La primera vez instale las dependencias con `npm install`.
 | Probar en el navegador mientras desarrollo | `npm run dev` y abrir `http://localhost:5173/#/operator` | Recarga automática al guardar cambios |
 | Probar en Electron con el servidor de desarrollo | `npm run dev` y, en otra terminal, `npm run electron:dev` | Ventana de escritorio + DevTools |
 | Probar en Electron la build final sin crear instalador | `npm run electron:preview` | Compila `dist/` y abre Electron con ella |
-| Generar el instalador | `npm run electron:build:win` | `release/Teleprompter Pro-Setup-3.0.0.exe` y `release/win-unpacked/` |
+| Generar el instalador | `npm run electron:build:win` | `release/Teleprompter Pro-Setup-3.2.2.exe` y `release/win-unpacked/` |
 
 > `release/win-unpacked/` solo refleja los cambios después de ejecutar `npm run electron:build:win`.
 

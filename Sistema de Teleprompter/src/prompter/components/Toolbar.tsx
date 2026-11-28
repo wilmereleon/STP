@@ -59,7 +59,7 @@ export function Toolbar({ onNew, onOpen, onSave, onExportTxt, onOpenOutput, onSe
           <FolderOpen size={16} />
           <span>Abrir</span>
         </button>
-        <button className="op-btn" onClick={onSave} title="Guardar Run Order como .json (Ctrl+S)">
+        <button className="op-btn" onClick={onSave} title="Guardar Run Order como .stp (Ctrl+S)">
           <Save size={16} />
           <span>Guardar</span>
         </button>

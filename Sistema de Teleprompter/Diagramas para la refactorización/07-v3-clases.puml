@@ -1,5 +1,5 @@
 @startuml v3-clases
-title Teleprompter v3 - Modelo de dominio y store
+title Teleprompter Pro 3.2.2 - Modelo de dominio y store
 skinparam shadowing false
 hide empty members
 
@@ -18,14 +18,15 @@ class RunOrder {
 
 class Transport {
   playing: boolean
-  speed: number  <<0.5..20>>
+  speed: number  <<0.5..60>>
   pxPerSec: number
   anchorY: number
   anchorT: number
   minY / maxY: number
   blank: boolean
+  direction: 1 | -1
   --
-  y(t) = anchorY + pxPerSec·(t − anchorT)
+  y(t) = anchorY + direction * pxPerSec * (t − anchorT) / 1000
 }
 
 class PrompterSettings {
@@ -64,7 +65,7 @@ class OperatorState <<zustand>> {
   play() pause() togglePlay() stop()
   setSpeed() nudge() seek()
   gotoStory() nextStory() prevStory()
-  toggleBlank() runCommand(cmd)
+  toggleBlank() toggleReverse() runCommand(cmd)
   addStory() deleteStories() updateStory()
   moveStory() dropStory() toggleFloat()
   updateSettings() setFontSize()

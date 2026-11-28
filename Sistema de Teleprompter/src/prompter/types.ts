@@ -86,7 +86,7 @@ export interface PrompterSettings {
  */
 export interface Transport {
   playing: boolean;
-  /** Velocidad en la escala del operador (0.5 - 20) */
+  /** Velocidad en la escala del operador (0.5 - 60) */
   speed: number;
   pxPerSec: number;
   anchorY: number;

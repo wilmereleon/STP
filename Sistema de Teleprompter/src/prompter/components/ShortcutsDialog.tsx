@@ -6,7 +6,7 @@ import { Modal } from './Modal';
 
 const FIXED: [string, string][] = [
   ['Ctrl + O', 'Abrir Run Order (.txt, .xlsx, .json)'],
-  ['Ctrl + S', 'Guardar Run Order (.json)'],
+  ['Ctrl + S', 'Guardar Run Order (.stp)'],
   ['Ctrl + F', 'Buscar y reemplazar (en el editor)'],
   ['Ctrl + B / I / U', 'Negrita / cursiva / subrayado (en el editor)'],
   ['Rueda', 'Desplazar el texto (vista previa y salidas)'],
