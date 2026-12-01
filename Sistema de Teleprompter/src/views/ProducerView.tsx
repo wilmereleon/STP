@@ -8,6 +8,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
@@ -27,6 +28,7 @@ import { wsClient } from '../services/WebSocketClient';
 import { useToast } from '../hooks/use-toast';
 
 export function ProducerView() {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [scripts, setScripts] = useState<Script[]>([]);
   const [selectedScript, setSelectedScript] = useState<Script | null>(null);
@@ -236,7 +238,7 @@ export function ProducerView() {
   const handleLogout = async () => {
     try {
       await apiClient.logout();
-      window.location.href = '/login';
+      navigate('/login', { replace: true });
     } catch (error) {
       console.error('Error al cerrar sesión:', error);
     }

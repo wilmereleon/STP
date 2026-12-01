@@ -8,15 +8,17 @@
  * @version 1.0.0
  */
 
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import App from './App';  // Vista de Operador (actual)
 import { ProducerView } from './views/ProducerView';
 import { LoginView } from './views/LoginView';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 export function AppWithRouter() {
+  const Router = window.location.protocol === 'file:' ? HashRouter : BrowserRouter;
+
   return (
-    <BrowserRouter>
+    <Router>
       <Routes>
         {/* Ruta por defecto → Operador */}
         <Route path="/" element={<Navigate to="/operator" replace />} />
@@ -33,6 +35,6 @@ export function AppWithRouter() {
         {/* 404 */}
         <Route path="*" element={<Navigate to="/operator" replace />} />
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 }

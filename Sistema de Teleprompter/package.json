@@ -108,7 +108,7 @@
                   "target": [
                         "dmg"
                   ],
-                  "icon": "img/pT.png",
+                  "icon": "img/pT-mac.png",
                   "category": "public.app-category.productivity"
             },
             "linux": {
