@@ -6,6 +6,8 @@
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED)
 ![Node.js](https://img.shields.io/badge/node-18-green)
 
+**macOS (Apple Silicon):** [Descargar Teleprompter Pro 1.0.0 (.dmg)](https://github.com/wilmereleon/STP/releases/download/macos-v1.0.0/Teleprompter.Pro-1.0.0-arm64.dmg)
+
 ## 📋 Tabla de contenidos
 - [Arquitectura del sistema](#🏗️-arquitectura-del-sistema)
 - [Instalación y ejecución](#🚀-instalación-y-ejecución)
